@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - name: Install SQLite dev headers
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev pkg-config
+      - name: Test server
+        run: CGO_ENABLED=1 go test -v ./...
+      - name: Build server
+        run: CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o bin/easyzt-server ./cmd/easyzt-server
+
+  desktop-linux:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Tauri Linux deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libayatana-appindicator3-dev libssl-dev
+      - name: Test Rust core client
+        run: cargo test -p easyzt-core-client
+      - name: Build CLI and Tauri Desktop
+        run: cargo build --workspace
+
+  desktop-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test Rust core client
+        run: cargo test -p easyzt-core-client
+      - name: Build Windows CLI and Tauri Desktop
+        run: cargo build --workspace
+
+  android-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Compile EasyTier JNI Java bridge
+        run: |
+          mkdir -p /tmp/jni-check
+          javac -d /tmp/jni-check \
+            android/app/src/main/java/com/easytier/jni/ConfigServerEventCallback.java \
+            android/app/src/main/java/com/easytier/jni/EasyTierJNI.java
+      - name: Validate Android XMLs
+        run: |
+          python3 -c '
+          import glob, xml.etree.ElementTree as ET
+          for x in sorted(glob.glob("android/app/src/main/**/*.xml", recursive=True)):
+              ET.parse(x)
+              print("OK", x)
+          '

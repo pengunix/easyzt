@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EasyZT — Self-Hosted EasyTier Controller</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="login-screen" class="login-screen hidden">
+    <div class="login-card">
+      <div class="brand-mark">EZ</div>
+      <h1>EasyZT Controller</h1>
+      <p class="subtitle">自托管 ZeroTier 风格 EasyTier 控制平面</p>
+      <form id="login-form">
+        <label>用户名</label>
+        <input id="login-user" type="text" value="admin" autocomplete="username" required />
+        <label>密码</label>
+        <input id="login-pass" type="password" placeholder="默认 admin123" autocomplete="current-password" required />
+        <div id="login-error" class="form-error hidden"></div>
+        <button type="submit" class="btn primary full">登录控制台</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark sm">EZ</div>
+        <div>
+          <div class="brand-title">EasyZT</div>
+          <div id="sidebar-ctrl-id" class="mono muted tiny">—</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="overview">概览 Overview</button>
+        <button class="nav-item" data-view="networks">网络 Networks</button>
+        <button class="nav-item" data-view="relays">中继 Relays (Moons)</button>
+        <button class="nav-item" data-view="nodes">设备 Nodes</button>
+        <button class="nav-item" data-view="profile">控制器配置 Profile</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-badge">
+          <span class="dot online"></span>
+          <span id="current-username">admin</span>
+        </div>
+        <button id="btn-logout" class="btn ghost sm full">退出登录</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h2 id="page-title">概览</h2>
+        <div class="topbar-actions">
+          <button id="btn-refresh" class="btn ghost sm">刷新</button>
+          <button id="btn-new-network-top" class="btn primary sm">+ 创建网络</button>
+        </div>
+      </header>
+
+      <section id="view-overview" class="view"></section>
+      <section id="view-networks" class="view hidden"></section>
+      <section id="view-network-detail" class="view hidden"></section>
+      <section id="view-relays" class="view hidden"></section>
+      <section id="view-nodes" class="view hidden"></section>
+      <section id="view-profile" class="view hidden"></section>
+    </main>
+  </div>
+
+  <div id="modal-root" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button id="modal-close" class="icon-btn">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EasyZT</string>
+    <string name="tile_label">EasyZT VPN</string>
+    <string name="vpn_channel_name">EasyZT VPN Service</string>
+    <string name="vpn_notification_title">EasyZT VPN 正在运行</string>
+</resources>

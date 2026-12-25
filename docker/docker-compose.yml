@@ -1,0 +1,37 @@
+services:
+  easyzt-server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.server
+    container_name: easyzt-server
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      EASYZT_LISTEN: ":8080"
+      EASYZT_DB: "/data/easyzt.db"
+      EASYZT_ADMIN_USER: "${EASYZT_ADMIN_USER:-admin}"
+      EASYZT_ADMIN_PASS: "${EASYZT_ADMIN_PASS:-admin123}"
+      EASYZT_PUBLIC_URL: "${EASYZT_PUBLIC_URL:-http://127.0.0.1:8080}"
+      EASYZT_DEFAULT_RELAY: "${EASYZT_DEFAULT_RELAY:-tcp://127.0.0.1:11010}"
+    volumes:
+      - easyzt-data:/data
+
+  easytier-relay:
+    image: easytier/easytier:latest
+    container_name: easytier-relay
+    restart: unless-stopped
+    command:
+      - "--listeners"
+      - "tcp://0.0.0.0:11010"
+      - "udp://0.0.0.0:11010"
+      - "ws://0.0.0.0:11011"
+      - "--relay-all-peer-rpc"
+      - "--multi-thread"
+    ports:
+      - "11010:11010/tcp"
+      - "11010:11010/udp"
+      - "11011:11011/tcp"
+
+volumes:
+  easyzt-data:

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EasyZT Desktop</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">EZ</div>
+        <div>
+          <div class="title">EasyZT</div>
+          <div class="sub">
+            Node ID: <span id="node-id" class="mono clickable" title="点击复制">—</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <span id="ctrl-status" class="pill offline">OFFLINE</span>
+        <button id="btn-sync" class="btn ghost sm">同步</button>
+        <button id="btn-settings" class="btn ghost sm">控制器设置</button>
+      </div>
+    </header>
+
+    <section class="join-bar">
+      <input id="join-input" type="text" class="mono" maxlength="16" placeholder="输入 16 位十六进制 Network ID 加入网络..." />
+      <button id="btn-join" class="btn primary">加入网络 Join</button>
+    </section>
+
+    <div id="banner-error" class="banner-error hidden"></div>
+    <div id="banner-win-warn" class="banner-warn hidden"></div>
+
+    <main id="networks-list" class="networks-list"></main>
+  </div>
+
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>控制器与引擎设置</h3>
+        <button id="settings-close" class="icon-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label>Self-Hosted Controller URL</label>
+        <div class="row">
+          <input id="set-url" type="text" class="mono" placeholder="http://127.0.0.1:8080" />
+          <button id="btn-save-url" class="btn primary sm">应用</button>
+        </div>
+
+        <label>导入 Profile URL（替代 ZeroTier Planet 文件）</label>
+        <div class="row">
+          <input id="set-profile-url" type="text" class="mono" placeholder="http://your-server/api/v1/controller/profile" />
+          <button id="btn-import-url" class="btn ghost sm">拉取导入</button>
+        </div>
+
+        <label>或粘贴 easyzt-profile.json 内容</label>
+        <textarea id="set-profile-json" placeholder='{"controller_url": "...", "controller_id": "..."}'></textarea>
+        <button id="btn-import-json" class="btn ghost sm" style="margin-top:6px">导入 JSON</button>
+
+        <hr class="sep" />
+
+        <label>easytier-core 可执行文件路径（留空则自动查找）</label>
+        <input id="set-et-path" type="text" class="mono" placeholder="/usr/local/bin/easytier-core" />
+        <div class="tiny muted" id="resolved-et-hint"></div>
+
+        <div class="row" style="margin-top:10px;gap:14px">
+          <div style="flex:1">
+            <label>同步周期（秒）</label>
+            <input id="set-interval" type="number" min="2" max="300" value="10" />
+          </div>
+          <label class="check" style="margin-top:24px">
+            <input id="set-dryrun" type="checkbox" />
+            <span>Dry-Run（仅生成并校验 TOML）</span>
+          </label>
+        </div>
+
+        <button id="btn-save-engine" class="btn primary full" style="margin-top:16px">保存引擎设置</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

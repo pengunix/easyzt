@@ -1,0 +1,31 @@
+# Multi-stage build for easyzt-server (Go stdlib + CGo libsqlite3)
+FROM golang:1.24-bookworm AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    libc6-dev \
+    libsqlite3-dev \
+    pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+COPY server/ ./server/
+
+WORKDIR /src/server
+RUN CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o /out/easyzt-server ./cmd/easyzt-server
+
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    libsqlite3-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p /data
+COPY --from=builder /out/easyzt-server /usr/local/bin/easyzt-server
+
+EXPOSE 8080
+VOLUME ["/data"]
+
+ENTRYPOINT ["/usr/local/bin/easyzt-server"]
+CMD ["-listen", ":8080", "-db", "/data/easyzt.db"]

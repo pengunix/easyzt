@@ -1,0 +1,29 @@
+# Binaries & build outputs
+server/bin/
+server/data/
+desktop/target/
+desktop/src-tauri/gen/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/jniLibs/
+android/*.apk
+
+# Secrets & runtime state
+*.db
+*.db-shm
+*.db-wal
+*.env
+authtoken.secret
+identity.json
+config.json
+instances/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

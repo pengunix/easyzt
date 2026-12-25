@@ -1,0 +1,143 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-server-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev pkg-config
+      - name: Build & package server
+        run: |
+          cd server
+          CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o easyzt-server ./cmd/easyzt-server
+          tar -czf ../easyzt-server-linux-amd64.tar.gz easyzt-server ../docker ../README.md ../LICENSE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: easyzt-server-linux-amd64
+          path: easyzt-server-linux-amd64.tar.gz
+
+  build-client-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libayatana-appindicator3-dev libssl-dev
+      - name: Build Linux release binaries
+        run: |
+          cd desktop
+          cargo build --release --workspace
+          mkdir -p ../dist-linux
+          cp target/release/easyzt-cli ../dist-linux/
+          cp target/release/easyzt-desktop ../dist-linux/
+          cp ../packaging/systemd/easyzt.service ../dist-linux/
+          cp ../scripts/install-linux.sh ../dist-linux/
+          cp ../scripts/uninstall-linux.sh ../dist-linux/
+          cp ../LICENSE ../README.md ../dist-linux/
+          chmod +x ../dist-linux/*.sh
+          tar -czf ../easyzt-linux-amd64.tar.gz -C ../dist-linux .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: easyzt-linux-amd64
+          path: easyzt-linux-amd64.tar.gz
+
+  build-client-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: Build Windows portable ZIP and NSIS installer
+        shell: pwsh
+        run: |
+          cd desktop
+          cargo build --release -p easyzt-cli
+          cargo tauri build --bundles nsis
+          New-Item -ItemType Directory -Force -Path ..\dist-win | Out-Null
+          Copy-Item target\release\easyzt-cli.exe ..\dist-win\
+          Copy-Item target\release\easyzt-desktop.exe ..\dist-win\
+          Copy-Item ..\packaging\windows\README-windows.md ..\dist-win\README.md
+          Copy-Item ..\LICENSE ..\dist-win\
+          Compress-Archive -Path ..\dist-win\* -DestinationPath ..\easyzt-windows-x86_64-portable.zip -Force
+          $nsis = Get-ChildItem target\release\bundle\nsis\*.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($nsis) {
+            Copy-Item $nsis.FullName ..\easyzt-windows-x86_64-setup.exe
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: easyzt-windows-x86_64
+          path: |
+            easyzt-windows-x86_64-portable.zip
+            easyzt-windows-x86_64-setup.exe
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Install Android NDK r27c and build EasyTier JNI
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          sudo apt-get update && sudo apt-get install -y protobuf-compiler cmake ninja-build
+          git clone --depth 1 https://github.com/EasyTier/EasyTier.git /tmp/EasyTier
+          NDK="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
+          TOOLCHAIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          SYSROOT="$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+          cd /tmp/EasyTier
+          rustup target add aarch64-linux-android
+          ANDROID_NDK_ROOT="$NDK" \
+          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLCHAIN/aarch64-linux-android26-clang" \
+          CC_aarch64_linux_android="$TOOLCHAIN/aarch64-linux-android26-clang" \
+          CXX_aarch64_linux_android="$TOOLCHAIN/aarch64-linux-android26-clang++" \
+          AR_aarch64_linux_android="$TOOLCHAIN/llvm-ar" \
+          RANLIB_aarch64_linux_android="$TOOLCHAIN/llvm-ranlib" \
+          BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android="--sysroot=$SYSROOT -isystem $SYSROOT/usr/include/aarch64-linux-android -D__ANDROID_API__=26" \
+          cargo build --release --target aarch64-linux-android -p easytier-android-jni
+          mkdir -p "$GITHUB_WORKSPACE/android/app/src/main/jniLibs/arm64-v8a"
+          cp target/aarch64-linux-android/release/libeasytier_android_jni.so \
+             "$GITHUB_WORKSPACE/android/app/src/main/jniLibs/arm64-v8a/"
+      - name: Build Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../easyzt-android-arm64-v8a.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: easyzt-android-arm64-v8a
+          path: easyzt-android-arm64-v8a.apk
+
+  publish-release:
+    needs: [build-server-linux, build-client-linux, build-client-windows, build-android]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*

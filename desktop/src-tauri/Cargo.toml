@@ -1,0 +1,20 @@
+[package]
+name = "easyzt-desktop"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "easyzt_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+easyzt-core-client = { path = "../crates/easyzt-core-client" }
+serde.workspace = true
+serde_json.workspace = true
+tauri.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
