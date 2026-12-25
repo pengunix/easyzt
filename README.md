@@ -44,18 +44,28 @@
 
 ```text
 easyzt/
+├── AGENTS.md                     # 开发者与 AI Agent 架构/规范指南
+├── CHANGELOG.md                  # 版本更新日志
 ├── docs/
+│   ├── deployment.md             # 服务端 Docker / Systemd 部署、端口与 HTTPS 指南
+│   ├── client-guide.md           # Linux / Windows / Android 客户端与排障指南
+│   ├── api.md                    # Controller REST API 与 Daemon IPC 参考
 │   └── zerotier-vs-easytier.md   # ZeroTier 与 EasyTier 对比及架构说明
 ├── docker/
 │   ├── Dockerfile.server         # easyzt-server 多阶段构建镜像
 │   └── docker-compose.yml        # 一键启动控制器 + 自建 EasyTier Relay
+├── packaging/
+│   ├── systemd/easyzt.service    # Linux ZeroTier 风格 systemd 守护进程单元
+│   └── windows/README-windows.md # Windows 桌面端使用说明
 ├── scripts/
+│   ├── install-linux.sh          # Linux 一键安装 systemd 守护进程与 CLI
+│   ├── uninstall-linux.sh        # Linux 卸载脚本
 │   └── build-android-jni.sh      # 编译 EasyTier Android JNI (.so) 并拷贝到 App
 ├── server/                       # Part 1: Go 后端 + 零依赖 SQLite3 + 内嵌 Web 控制台
 │   ├── cmd/easyzt-server/
 │   ├── internal/{sqlite,model,store,compiler,api}/
 │   └── web/{index.html,styles.css,app.js}
-├── desktop/                      # Part 2: Rust 工作区（核心库 + CLI + Tauri v2 桌面端）
+├── desktop/                      # Part 2: Rust 工作区（核心库 + IPC + CLI + Tauri v2）
 │   ├── crates/easyzt-core-client/
 │   ├── crates/easyzt-cli/
 │   ├── src-tauri/
@@ -63,6 +73,18 @@ easyzt/
 └── android/                      # Part 3: Android Kotlin + Compose + VpnService + JNI
     └── app/src/main/
 ```
+
+## 文档导航
+
+| 文档 | 内容说明 |
+| :--- | :--- |
+| [部署指南](docs/deployment.md) | Docker / Systemd 部署服务端与 Relay、防火墙端口、Nginx/Caddy HTTPS 反代、备份与升级 |
+| [客户端使用指南](docs/client-guide.md) | Linux 守护进程 + CLI、Windows/Linux 桌面端、Android App、子网代理、密钥轮换与 FAQ |
+| [API 参考](docs/api.md) | Controller REST API 与本地 Daemon IPC（`127.0.0.1:9994`）接口规范 |
+| [ZeroTier vs EasyTier 对比](docs/zerotier-vs-easytier.md) | 架构、NAT 穿透、自托管痛点对比与 EasyZT 设计原理 |
+| [Windows 使用说明](packaging/windows/README-windows.md) | Windows 便携版/安装版、管理员权限与 `wintun.dll` 配置 |
+| [AGENTS.md](AGENTS.md) | 架构不变量、安全约束、多端构建测试命令与发版检查清单 |
+| [CHANGELOG.md](CHANGELOG.md) | 版本变更记录 |
 
 ---
 
