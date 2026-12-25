@@ -1,4 +1,5 @@
 # Binaries & build outputs
+dist/
 server/bin/
 server/data/
 desktop/target/

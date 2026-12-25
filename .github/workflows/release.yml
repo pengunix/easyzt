@@ -22,7 +22,11 @@ jobs:
         run: |
           cd server
           CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o easyzt-server ./cmd/easyzt-server
-          tar -czf ../easyzt-server-linux-amd64.tar.gz easyzt-server ../docker ../README.md ../LICENSE
+          mkdir -p ../dist-server
+          cp easyzt-server ../dist-server/
+          cp -r ../docker ../dist-server/
+          cp ../README.md ../LICENSE ../dist-server/
+          tar -czf ../easyzt-server-linux-amd64.tar.gz -C ../dist-server .
       - uses: actions/upload-artifact@v4
         with:
           name: easyzt-server-linux-amd64
@@ -73,16 +77,19 @@ jobs:
           Copy-Item ..\packaging\windows\README-windows.md ..\dist-win\README.md
           Copy-Item ..\LICENSE ..\dist-win\
           Compress-Archive -Path ..\dist-win\* -DestinationPath ..\easyzt-windows-x86_64-portable.zip -Force
-          $nsis = Get-ChildItem target\release\bundle\nsis\*.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          $nsis = Get-ChildItem target\release\bundle\nsis\*.exe, src-tauri\target\release\bundle\nsis\*.exe -ErrorAction SilentlyContinue | Select-Object -First 1
           if ($nsis) {
             Copy-Item $nsis.FullName ..\easyzt-windows-x86_64-setup.exe
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: easyzt-windows-x86_64
-          path: |
-            easyzt-windows-x86_64-portable.zip
-            easyzt-windows-x86_64-setup.exe
+          name: easyzt-windows-x86_64-portable
+          path: easyzt-windows-x86_64-portable.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: easyzt-windows-x86_64-setup
+          path: easyzt-windows-x86_64-setup.exe
+          if-no-files-found: warn
 
   build-android:
     runs-on: ubuntu-latest
@@ -98,10 +105,12 @@ jobs:
           targets: aarch64-linux-android
       - name: Install Android NDK r27c and build EasyTier JNI
         run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
-          sudo apt-get update && sudo apt-get install -y protobuf-compiler cmake ninja-build
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+          sdkmanager --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          sudo apt-get update && sudo apt-get install -y protobuf-compiler cmake ninja-build libclang-dev
           git clone --depth 1 https://github.com/EasyTier/EasyTier.git /tmp/EasyTier
-          NDK="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
+          NDK="$SDK_ROOT/ndk/27.2.12479018"
           TOOLCHAIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
           SYSROOT="$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
           cd /tmp/EasyTier
