@@ -1,0 +1,18 @@
+[Unit]
+Description=EasyZT Mesh Networking Daemon (EasyTier-powered ZeroTier-style service)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/easyzt-cli --data-dir /var/lib/easyzt daemon --interval 10
+StateDirectory=easyzt
+StateDirectoryMode=0750
+AmbientCapabilities=CAP_NET_ADMIN CAP_NET_RAW CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW CAP_NET_BIND_SERVICE
+Restart=always
+RestartSec=3
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

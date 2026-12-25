@@ -8,12 +8,31 @@
 
 ### 1.1 一键安装与卸载
 
-从 Release 解压包或源码目录执行：
+**原生安装包（推荐，自动安装 GUI + CLI + `easyzt.service` 并开机自启）：**
+
+```bash
+# Debian / Ubuntu (.deb)
+sudo apt install ./easyzt_1.0.0_amd64.deb
+
+# Fedora / RHEL / openSUSE (.rpm)
+sudo dnf install ./easyzt-1.0.0-1.x86_64.rpm
+
+# 便携 AppImage（免安装，默认启动桌面端，传 cli 调用命令行）
+chmod +x EasyZT-1.0.0-x86_64.AppImage
+./EasyZT-1.0.0-x86_64.AppImage
+./EasyZT-1.0.0-x86_64.AppImage cli --version
+```
+
+**通用 tarball / 源码安装：**
 
 ```bash
 sudo ./scripts/install-linux.sh
-# 让当前用户加入 easyzt 组，之后无需 sudo 即可控制守护进程
-newgrp easyzt
+```
+
+让当前用户加入 `easyzt` 组，之后无需 `sudo` 即可控制守护进程：
+
+```bash
+sudo usermod -aG easyzt $USER && newgrp easyzt
 ```
 
 安装脚本会自动完成：

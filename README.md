@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" width="112" alt="EasyZT Logo" />
+</p>
+
 # EasyZT
 
 **EasyZT** 是一个完全自托管、模仿 **ZeroTier** 极简组网体验的 **EasyTier** 控制平面与多端客户端项目。
@@ -114,10 +118,31 @@ go build -o bin/easyzt-server ./cmd/easyzt-server
 
 ### 3. Linux 一键安装（ZeroTier 风格 systemd 守护进程）
 
+**方式 A：原生包安装（推荐，自动注册并启动 `easyzt.service`）**
+
+```bash
+# Debian / Ubuntu
+sudo apt install ./easyzt_1.0.0_amd64.deb
+
+# Fedora / RHEL / openSUSE
+sudo dnf install ./easyzt-1.0.0-1.x86_64.rpm
+
+# 便携免安装（GUI 直接运行，CLI 追加 cli 子命令）
+chmod +x EasyZT-1.0.0-x86_64.AppImage
+./EasyZT-1.0.0-x86_64.AppImage
+```
+
+**方式 B：通用压缩包 / 源码安装**
+
 ```bash
 cd easyzt
 sudo ./scripts/install-linux.sh
-# 重新登录终端或执行 newgrp easyzt 后，即可无需 sudo 使用 CLI：
+```
+
+安装后将当前用户加入 `easyzt` 组即可免 `sudo` 操作：
+
+```bash
+sudo usermod -aG easyzt $USER && newgrp easyzt
 easyzt-cli info
 easyzt-cli set-controller http://<your-controller>:8080
 easyzt-cli join <16-hex-network-id>

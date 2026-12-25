@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=EasyZT
+GenericName=Mesh VPN Client
+Comment=Self-hosted ZeroTier-style EasyTier mesh networking client
+Exec=easyzt-desktop
+Icon=easyzt
+Terminal=false
+Categories=Network;Utility;
+StartupNotify=true

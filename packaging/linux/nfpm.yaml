@@ -1,0 +1,61 @@
+name: easyzt
+arch: amd64
+platform: linux
+version: "1.0.0"
+release: "1"
+section: net
+priority: optional
+maintainer: "EasyZT Contributors <https://github.com/pengunix/easyzt>"
+description: |
+  EasyZT — Self-hosted ZeroTier-style mesh VPN client & systemd daemon powered by EasyTier.
+  Includes easyzt-desktop (Tauri v2 GUI), easyzt-cli, and easyzt.service.
+vendor: EasyZT
+homepage: https://github.com/pengunix/easyzt
+license: Apache-2.0
+
+recommends:
+  - libwebkit2gtk-4.1-0
+  - libayatana-appindicator3-1
+  - libgtk-3-0
+
+contents:
+  - src: desktop/target/release/easyzt-cli
+    dst: /usr/bin/easyzt-cli
+    file_info:
+      mode: 0755
+  - src: desktop/target/release/easyzt-desktop
+    dst: /usr/bin/easyzt-desktop
+    file_info:
+      mode: 0755
+  - src: packaging/linux/easyzt-pkg.service
+    dst: /lib/systemd/system/easyzt.service
+    file_info:
+      mode: 0644
+  - src: packaging/linux/easyzt.desktop
+    dst: /usr/share/applications/easyzt.desktop
+    file_info:
+      mode: 0644
+  - src: desktop/src-tauri/icons/32x32.png
+    dst: /usr/share/icons/hicolor/32x32/apps/easyzt.png
+    file_info:
+      mode: 0644
+  - src: desktop/src-tauri/icons/128x128.png
+    dst: /usr/share/icons/hicolor/128x128/apps/easyzt.png
+    file_info:
+      mode: 0644
+  - src: desktop/src-tauri/icons/128x128@2x.png
+    dst: /usr/share/icons/hicolor/256x256/apps/easyzt.png
+    file_info:
+      mode: 0644
+  - src: desktop/src-tauri/icons/icon.png
+    dst: /usr/share/icons/hicolor/512x512/apps/easyzt.png
+    file_info:
+      mode: 0644
+  - src: LICENSE
+    dst: /usr/share/doc/easyzt/LICENSE
+    file_info:
+      mode: 0644
+
+scripts:
+  postinstall: packaging/linux/postinst.sh
+  preremove: packaging/linux/prerm.sh
